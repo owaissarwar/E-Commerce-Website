@@ -74,7 +74,7 @@
             </div>
             
             <form asp-controller="Account" asp-action="Login" method="post"> 
-                
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
                 <div asp-validation-summary="ModelOnly" z="text-danger small mb-2"></div>
 
                 <!-- Customer Email -->

@@ -9,7 +9,7 @@ namespace E_Commerce_Website.Controllers
     {
         private readonly MyDbContext Context;
         private readonly IWebHostEnvironment webHostEnvironment;
-        
+
         public AccountController(MyDbContext context, IWebHostEnvironment webHostEnvironment)
         {
             Context = context;
@@ -85,12 +85,11 @@ namespace E_Commerce_Website.Controllers
             TempData["Signup"] = "Signup Successfully! Please login now.";
             return RedirectToAction(nameof(Login));
         }
-
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl = null)
         {
             var role = HttpContext.Session.GetString("Role");
-            
+
             if (!string.IsNullOrEmpty(role))
             {
                 if (role == "Admin")
@@ -102,11 +101,13 @@ namespace E_Commerce_Website.Controllers
                     return RedirectToAction("Index", "Home");
                 }
             }
+
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
 
         [HttpPost]
-        public async Task<IActionResult> Login(string CustomerEmail, string CustomerHashPassword)
+        public async Task<IActionResult> Login(string CustomerEmail, string CustomerHashPassword, string? returnUrl = null)
         {
             var customer = await Context.tbl_customer
                 .AsNoTracking()
@@ -127,6 +128,11 @@ namespace E_Commerce_Website.Controllers
                 }
                 else if (string.Equals(customer.CustomerRole?.Trim(), "Customer", StringComparison.OrdinalIgnoreCase))
                 {
+                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                    {
+                        return LocalRedirect(returnUrl);
+                    }
+
                     var pendingProductId = HttpContext.Session.GetString("PendingProductId");
                     if (!string.IsNullOrEmpty(pendingProductId))
                     {
@@ -138,6 +144,7 @@ namespace E_Commerce_Website.Controllers
                 }
             }
 
+            ViewBag.ReturnUrl = returnUrl;
             ModelState.AddModelError(string.Empty, "Invalid Email or Password!");
             return View();
         }

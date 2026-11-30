@@ -134,49 +134,59 @@
     </section>
 
     <section class="section section-muted" aria-labelledby="featured-heading">
-        <div class="container">
-            <div class="section-heading">
-                <h2 id="featured-heading">Featured Products</h2>
-                <a class="section-link" asp-controller="Home" asp-action="Products">View all</a>
-            </div>
-            <div class="row g-3 g-md-4">
-                @if (Model?.Products != null)
-                {
-                    @foreach (var prod in Model.Products)
-                    {
-                        <div class="col-6 col-md-4 col-xl-3">
-                            <article class="product-card">
-                                <div class="product-media">
-                                    <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@prod.ProductId">
-                                        @if (!string.IsNullOrEmpty(prod.ProductImage))
-                                        {
-                                            <img src="~/Images/@prod.ProductImage" alt="@prod.ProductName" loading="lazy">
-                                        }
-                                        else
-                                        {
-                                            <img src="~/User_assets/images/products/headphones.jpg" alt="@prod.ProductName" loading="lazy">
-                                        }
-                                    </a>
-                                    <a class="wishlist-btn" asp-controller="Home" asp-action="Wishlist" asp-route-id="@prod.ProductId" aria-label="View wishlist">
-                                        <i class="bi bi-heart" aria-hidden="true"></i>
-                                    </a>
-                                </div>
-                                <div class="product-body">
-                                    <h3 class="product-name">
-                                        <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@prod.ProductId">@prod.ProductName</a>
-                                    </h3>
-                                    <p class="mb-0">
-                                        <span class="price-current">Rs. @prod.ProductPrice</span>
-                                    </p>
-                                    <a class="btn-add-cart" asp-controller="Product" asp-action="Checkout" asp-route-id="@prod.ProductId">Add to Cart</a>
-                                </div>
-                            </article>
-                        </div>
-                    }
-                }
-            </div>
+    <div class="container">
+        <div class="section-heading">
+            <h2 id="featured-heading">Featured Products</h2>
+            <a class="section-link" asp-controller="Home" asp-action="Products">View all</a>
         </div>
-    </section>
+        <div class="row g-3 g-md-4">
+            @if (Model?.Products != null)
+            {
+                @foreach (var prod in Model.Products)
+                {
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <article class="product-card">
+                            <div class="product-media">
+                                <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@prod.ProductId">
+                                    @if (!string.IsNullOrEmpty(prod.ProductImage))
+                                    {
+                                        <img src="~/Images/@prod.ProductImage" alt="@prod.ProductName" loading="lazy">
+                                    }
+                                    else
+                                    {
+                                        <img src="~/User_assets/images/products/headphones.jpg" alt="@prod.ProductName" loading="lazy">
+                                    }
+                                </a>
+                                <a class="wishlist-btn" asp-controller="Home" asp-action="Wishlist" asp-route-id="@prod.ProductId" aria-label="View wishlist">
+                                    <i class="bi bi-heart" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                            <div class="product-body">
+                                <h3 class="product-name">
+                                    <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@prod.ProductId">@prod.ProductName</a>
+                                </h3>
+                                <p class="mb-1">
+                                    <span class="price-current">Rs. @prod.ProductPrice</span>
+                                </p>
+                                <p class="small mb-2">
+                                    @if (prod.ProductStock > 0)
+                                    {
+                                        <span class="text-success fw-semibold">@prod.ProductStock in stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger fw-semibold">Out of stock</span>
+                                    }
+                                </p>
+                                <a class="btn-add-cart" asp-controller="Product" asp-action="Checkout" asp-route-id="@prod.ProductId">Add to Cart</a>
+                            </div>
+                        </article>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
 
     <section class="section" aria-labelledby="category-heading">
         <div class="container">

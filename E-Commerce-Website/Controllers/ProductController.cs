@@ -1,4 +1,5 @@
-﻿using E_Commerce_Website.Models;
+﻿using E_Commerce_Website.DTO;
+using E_Commerce_Website.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,12 +41,83 @@ namespace E_Commerce_Website.Controllers
                 .Include(p => p.Category)
                 .FirstOrDefaultAsync(p => p.ProductId == id);
 
-            if (product == null)
+            if (product == null) return NotFound();
+
+            ViewBag.Product = product;
+            return View(new OrderDto { ProductId = product.ProductId, Quantity = 1 });
+        }
+        [HttpPost]
+        public async Task<IActionResult> Checkout(OrderDto dto)
+        {
+            var customerIdStr = HttpContext.Session.GetString("CustomerId");
+            if (string.IsNullOrEmpty(customerIdStr))
             {
-                return NotFound();
+                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Checkout", "Product", new { id = dto.ProductId }) });
             }
 
-            return View(product);
+            var product = await _context.tbl_product
+                .Include(p => p.Category)
+                .FirstOrDefaultAsync(p => p.ProductId == dto.ProductId);
+
+            if (product == null) return NotFound();
+
+            if (product.ProductStock <= 0)
+            {
+                TempData["Error"] = "This product is currently out of stock.";
+                ViewBag.Product = product;
+                return View(dto);
+            }
+
+            if (dto.Quantity > product.ProductStock)
+            {
+                ModelState.AddModelError("Quantity", $"Only {product.ProductStock} items available in stock.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Product = product;
+                return View(dto);
+            }
+
+            decimal.TryParse(product.ProductPrice, out decimal singlePrice);
+
+            var order = new Order
+            {
+                Prod_id = product.ProductId,
+                Cust_id = Guid.Parse(customerIdStr),
+                FullName = dto.FullName,
+                Phone = dto.Phone,
+                Address = dto.Address,
+                Quantity = dto.Quantity,
+                TotalAmount = singlePrice * dto.Quantity,
+                PaymentMethod = dto.PaymentMethod,
+                OrderStatus = "Pending"
+            };
+
+            product.ProductStock -= dto.Quantity;
+
+            _context.tbl_order.Add(order);
+            await _context.SaveChangesAsync();
+
+            TempData["OrderSuccess"] = "Order placed successfully!";
+            return RedirectToAction("MyOrders", "Product");
+        }
+        [HttpGet]
+        public async Task<IActionResult> MyOrders()
+        {
+            var customerIdStr = HttpContext.Session.GetString("CustomerId");
+            if (string.IsNullOrEmpty(customerIdStr))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var customerId = Guid.Parse(customerIdStr);
+
+            var orders = await _context.tbl_order.Include(o => o.Product).Where(o => o.Cust_id == customerId)
+                .OrderByDescending(o => o.OrderDate)
+                .ToListAsync();
+
+            return View(orders);
         }
     }
 }

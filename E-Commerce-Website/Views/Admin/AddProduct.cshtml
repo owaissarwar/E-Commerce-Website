@@ -1,8 +1,7 @@
 ﻿@model E_Commerce_Website.DTO.ProductDto
 
 @{
-        Layout = "_DashboardLayout";
- 
+    Layout = "_DashboardLayout";
 }
 <div class="container mt-4">
     <h2>Add New Product</h2>
@@ -22,6 +21,13 @@
             <label class="form-label">Product Price</label>
             <input asp-for="ProductPrice" class="form-control" placeholder="Enter price" />
             <span asp-validation-for="ProductPrice" class="text-danger"></span>
+        </div>
+
+        <!-- Product Stock -->
+        <div class="form-group mb-3">
+            <label class="form-label">Product Stock</label>
+            <input asp-for="ProductStock" type="number" min="0" class="form-control" placeholder="Enter stock quantity" />
+            <span asp-validation-for="ProductStock" class="text-danger"></span>
         </div>
 
         <!-- Category Dropdown -->

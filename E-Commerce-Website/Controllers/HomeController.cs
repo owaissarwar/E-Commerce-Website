@@ -121,17 +121,22 @@ namespace E_Commerce_Website.Controllers
             TempData["Login"] = "Profile updated successfully!";
             return RedirectToAction("Index", "Home");
         }
-
-        public async Task <IActionResult> ProductDetails(Guid id)
+        public async Task<IActionResult> ProductDetails(Guid id)
         {
-          var product =  _context.tbl_product.Include(p=> p.Category).FirstOrDefault(x=> x.ProductId == id);
+            HttpContext.Session.SetString("PendingProductId", id.ToString());
 
-            if(product== null)
+            var product = await _context.tbl_product
+                .Include(p => p.Category)
+                .FirstOrDefaultAsync(x => x.ProductId == id);
+
+            if (product == null)
             {
                 return NotFound();
             }
-           var realtedProduct = await _context.tbl_product.Where(p => p.Cat_Id == product.Cat_Id && p.ProductId != id).Take(4).ToListAsync();
-            ViewBag.RelatedProducts = realtedProduct;
+
+            var relatedProducts = await _context.tbl_product.Where(p => p.Cat_Id == product.Cat_Id && p.ProductId != id).Take(4).ToListAsync();
+
+            ViewBag.RelatedProducts = relatedProducts;
             return View(product);
         }
 

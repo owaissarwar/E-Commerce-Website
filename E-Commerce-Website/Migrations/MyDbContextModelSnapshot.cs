@@ -143,6 +143,56 @@ namespace E_Commerce_Website.Migrations
                     b.ToTable("tbl_feedback");
                 });
 
+            modelBuilder.Entity("E_Commerce_Website.Models.Order", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Cust_id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OrderStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Prod_id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("OrderId");
+
+                    b.HasIndex("Cust_id");
+
+                    b.HasIndex("Prod_id");
+
+                    b.ToTable("tbl_order");
+                });
+
             modelBuilder.Entity("E_Commerce_Website.Models.Product", b =>
                 {
                     b.Property<Guid>("ProductId")
@@ -167,11 +217,33 @@ namespace E_Commerce_Website.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ProductStock")
+                        .HasColumnType("int");
+
                     b.HasKey("ProductId");
 
                     b.HasIndex("Cat_Id");
 
                     b.ToTable("tbl_product");
+                });
+
+            modelBuilder.Entity("E_Commerce_Website.Models.Order", b =>
+                {
+                    b.HasOne("E_Commerce_Website.Models.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("Cust_id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("E_Commerce_Website.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("Prod_id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("E_Commerce_Website.Models.Product", b =>

@@ -21,9 +21,40 @@ namespace E_Commerce_Website.Controllers
             myDbContext = db;
             this.environment = environment;
         }
-        public IActionResult AdminPage()
+        [HttpGet]
+        public async Task<IActionResult> AdminPage()
         {
-            return View();
+            int lowStockThreshold = 3;
+
+            var totalCustomers = await myDbContext.tbl_customer.CountAsync();
+            var totalProducts = await myDbContext.tbl_product.CountAsync();
+            var lowStockCount = await myDbContext.tbl_product.CountAsync(p => p.ProductStock <= lowStockThreshold);
+
+            var totalOrders = await myDbContext.tbl_order.CountAsync();
+            var pendingOrders = await myDbContext.tbl_order.CountAsync(o => o.OrderStatus == "Pending");
+            var deliveredOrders = await myDbContext.tbl_order.CountAsync(o => o.OrderStatus == "Delivered");
+
+            // Cancelled orders ko chhor kar total revenue (ya sirf Delivered ka chahiye toh o.OrderStatus == "Delivered" kar lena)
+            var totalRevenue = await myDbContext.tbl_order
+                .Where(o => o.OrderStatus != "Cancelled")
+                .SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
+
+            var recentOrders = await myDbContext.tbl_order
+                .Include(o => o.Product)
+                .Include(o => o.Customer)
+                .OrderByDescending(o => o.OrderDate)
+                .Take(5)
+                .ToListAsync();
+
+            ViewBag.TotalCustomers = totalCustomers;
+            ViewBag.TotalProducts = totalProducts;
+            ViewBag.LowStockCount = lowStockCount;
+            ViewBag.TotalOrders = totalOrders;
+            ViewBag.PendingOrders = pendingOrders;
+            ViewBag.DeliveredOrders = deliveredOrders;
+            ViewBag.TotalRevenue = totalRevenue;
+
+            return View(recentOrders);
         }
         public IActionResult ManageAdmins()
         {
@@ -391,6 +422,7 @@ namespace E_Commerce_Website.Controllers
                     ProductPrice = productDto.ProductPrice,
                     ProductDescription = productDto.ProductDescription,
                     ProductImage = filename,
+                    ProductStock = productDto.ProductStock,
                     Cat_Id = productDto.Cat_Id,
 
                 };
@@ -413,6 +445,7 @@ namespace E_Commerce_Website.Controllers
                 ProductPrice =  updateProduct.ProductPrice,
                 ProductDescription = updateProduct.ProductDescription,
                 ProductTempImage = updateProduct.ProductImage,
+                ProductStock = updateProduct.ProductStock,
                     Cat_Id = updateProduct.Cat_Id
 
 
@@ -457,6 +490,7 @@ namespace E_Commerce_Website.Controllers
             existingProduct.ProductPrice = productDto.ProductPrice;
             existingProduct.ProductDescription = productDto.ProductDescription;
             existingProduct.ProductImage = filename;
+            existingProduct.ProductStock = productDto.ProductStock;
             existingProduct.Cat_Id = productDto.Cat_Id;
 
             myDbContext.tbl_product.Update(existingProduct);
@@ -474,6 +508,64 @@ namespace E_Commerce_Website.Controllers
 
 
             return View(details);
+        }
+        [HttpGet]
+        public async Task<IActionResult> Orders(Guid? customerId = null, string? search = null, string? status = null)
+        {
+            var query = myDbContext.tbl_order
+                .Include(o => o.Product)
+                .Include(o => o.Customer)
+                .AsQueryable();
+
+            if (customerId.HasValue)
+            {
+                query = query.Where(o => o.Cust_id == customerId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(status) && status != "All")
+            {
+                query = query.Where(o => o.OrderStatus == status);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                query = query.Where(o =>
+                    (o.Customer != null && o.Customer.CustomerName != null && o.Customer.CustomerName.Contains(term)) ||
+                    (o.Product != null && o.Product.ProductName != null && o.Product.ProductName.Contains(term)));
+            }
+
+            var orders = await query
+                .OrderByDescending(o => o.OrderDate)
+                .ToListAsync();
+
+            ViewBag.SelectedCustomerId = customerId;
+            ViewBag.CurrentSearch = search;
+            ViewBag.CurrentStatus = status ?? "All";
+
+            return View(orders);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateOrderStatus(Guid OrderId, string OrderStatus)
+        {
+            var order = await myDbContext.tbl_order.FirstOrDefaultAsync(o => o.OrderId == OrderId);
+            if (order == null)
+                return NotFound();
+
+            order.OrderStatus = OrderStatus;
+            await myDbContext.SaveChangesAsync();
+
+            TempData["Success"] = "Order status updated successfully!";
+            return RedirectToAction("Orders");
+        }
+        public async Task<IActionResult> LowStock()
+        {
+            int threshold = 3; // Jab stock 3 ya us se kam ho (0 bhi shamil)
+
+            var lowStockProducts = await myDbContext.tbl_product.Include(p => p.Category).Where(p => p.ProductStock <= threshold).OrderBy(p => p.ProductStock).ToListAsync();
+
+            return View(lowStockProducts);
         }
     }
     }

@@ -25,6 +25,7 @@
         <div class="col-md-8">
             <h3><strong>Name:</strong> @Model.ProductName</h3>
             <p><strong>Price:</strong> Rs. @Model.ProductPrice</p>
+            <p><strong>Quantity:</strong>@Model.ProductStock </p>
             
             <!-- Category Show Karne ke liye -->
             <p><strong>Category:</strong> @(Model.Category != null ? Model.Category.CategoryName : "No Category")</p>

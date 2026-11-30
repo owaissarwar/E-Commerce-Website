@@ -1,0 +1,70 @@
+﻿@model IEnumerable<E_Commerce_Website.Models.Product>
+@{
+    ViewData["Title"] = "Low & Out of Stock Products";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Low & Out of Stock Products (Stock 3 or less)</h4>
+        <a asp-controller="Admin" asp-action="Products" class="btn btn-outline-secondary btn-sm">All Products</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Remaining Stock</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="~/Images/@(string.IsNullOrEmpty(item.ProductImage) ? "default.png" : item.ProductImage)"
+                                         width="45" height="45" style="object-fit: cover;" class="rounded" />
+                                </td>
+                                <td class="fw-semibold">@item.ProductName</td>
+                                <td>@(item.Category?.CategoryName ?? "-")</td>
+                                <td class="fw-bold">@item.ProductStock</td>
+                                <td>
+                                    @if (item.ProductStock <= 0)
+                                    {
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Low Stock (@item.ProductStock left)</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-controller="Admin" asp-action="UpdateProduct" asp-route-id="@item.ProductId" class="btn btn-sm btn-primary">
+                                        Update Stock
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Koi product low ya out of stock nahi hai.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

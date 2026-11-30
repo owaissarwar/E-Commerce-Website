@@ -15,6 +15,10 @@ namespace E_Commerce_Website.DTO
         public string ProductDescription { get; set; } = string.Empty;
         [ValidateNever]
         public IFormFile? ProductIFormImage { get; set; }
+
+        [Required(ErrorMessage = "Stock quantity is required")]
+        [Range(0, int.MaxValue, ErrorMessage = "Stock cannot be negative")]
+        public int ProductStock { get; set; }
         public string? ProductTempImage { get; set; } 
 
         [Required(ErrorMessage = "Please select a category.")]
