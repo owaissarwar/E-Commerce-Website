@@ -227,6 +227,32 @@ namespace E_Commerce_Website.Migrations
                     b.ToTable("tbl_product");
                 });
 
+            modelBuilder.Entity("E_Commerce_Website.Models.SliderCard", b =>
+                {
+                    b.Property<Guid>("CardId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CardImage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Kicker")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CardId");
+
+                    b.ToTable("tbl_slidercard");
+                });
+
             modelBuilder.Entity("E_Commerce_Website.Models.Order", b =>
                 {
                     b.HasOne("E_Commerce_Website.Models.Customer", "Customer")

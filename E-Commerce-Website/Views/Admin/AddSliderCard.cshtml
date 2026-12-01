@@ -1,0 +1,34 @@
+﻿@model E_Commerce_Website.Models.SliderCard
+@{
+    ViewData["Title"] = "Add Slider Card";
+    Layout = "_DashboardLayout";
+}
+
+<div class="container py-4" style="max-width: 650px;">
+    <h3 class="fw-bold mb-3">Add Slider Card</h3>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form asp-controller="Admin" asp-action="AddSliderCard" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label">Kicker (Small Tag)</label>
+                    <input asp-for="Kicker" class="form-control" placeholder="e.g. Limited offer" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Title</label>
+                    <input asp-for="Title" class="form-control" placeholder="e.g. Clear sound for every day" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea asp-for="Description" rows="2" class="form-control" required></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Card Image</label>
+                    <input type="file" name="imageFile" class="form-control" accept="image/*" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Save Card</button>
+                <a asp-action="SliderCards" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,5 @@
-﻿@{
+﻿@inject E_Commerce_Website.Models.MyDbContext _db
+@{
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 }
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

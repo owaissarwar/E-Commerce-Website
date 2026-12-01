@@ -1,0 +1,61 @@
+﻿@model IEnumerable<E_Commerce_Website.Models.SliderCard>
+@{
+    ViewData["Title"] = "Hero Slider Cards";
+    Layout = "_DashboardLayout";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">Hero Slider Cards</h3>
+        <a asp-controller="Admin" asp-action="AddSliderCard" class="btn btn-primary btn-sm">+ Add Card</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Kicker</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.CardImage))
+                                    {
+                                        <img src="~/SliderImages/@item.CardImage" style="width: 80px; height: 50px; object-fit: cover; border-radius: 6px;" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">No Image</span>
+                                    }
+                                </td>
+                                <td>@item.Kicker</td>
+                                <td class="fw-semibold">@item.Title</td>
+                                <td>@item.Description</td>
+                                <td>
+                                    <a asp-controller="Admin" asp-action="EditSliderCard" asp-route-id="@item.CardId" class="btn btn-sm btn-warning">Edit</a>
+                                    <a asp-controller="Admin" asp-action="DeleteSliderCard" asp-route-id="@item.CardId" class="btn btn-sm btn-danger" onclick="return confirm('Delete karna hai?')">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Abhi koi slider card add nahi hua.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

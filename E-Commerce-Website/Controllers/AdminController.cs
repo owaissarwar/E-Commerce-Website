@@ -567,6 +567,103 @@ namespace E_Commerce_Website.Controllers
 
             return View(lowStockProducts);
         }
+        // List of Slider Cards
+        [HttpGet]
+        public async Task<IActionResult> SliderCards()
+        {
+            var cards = await myDbContext.tbl_slidercard.ToListAsync();
+            return View(cards);
+        }
+
+        // Add Card (GET)
+        [HttpGet]
+        public IActionResult AddSliderCard()
+        {
+            return View();
+        }
+
+        // Add Card (POST)
+        [HttpPost]
+        public async Task<IActionResult> AddSliderCard(SliderCard model, IFormFile? imageFile)
+        {
+            if (imageFile != null && imageFile.Length > 0)
+            {
+                string folder = Path.Combine(environment.WebRootPath, "SliderImages");
+                Directory.CreateDirectory(folder);
+                string fileName = Guid.NewGuid() + Path.GetExtension(imageFile.FileName);
+                string filePath = Path.Combine(folder, fileName);
+                using var stream = new FileStream(filePath, FileMode.Create);
+                await imageFile.CopyToAsync(stream);
+                model.CardImage = fileName;
+            }
+
+            myDbContext.tbl_slidercard.Add(model);
+            await myDbContext.SaveChangesAsync();
+            return RedirectToAction(nameof(SliderCards));
+        }
+
+        // Edit / Change Card & Image (GET)
+        [HttpGet]
+        public async Task<IActionResult> EditSliderCard(Guid id)
+        {
+            var card = await myDbContext.tbl_slidercard.FindAsync(id);
+            if (card == null) return NotFound();
+            return View(card);
+        }
+
+        // Edit / Change Card & Image (POST)
+        [HttpPost]
+        public async Task<IActionResult> EditSliderCard(SliderCard model, IFormFile? imageFile)
+        {
+            var card = await myDbContext.tbl_slidercard.FindAsync(model.CardId);
+            if (card == null) return NotFound();
+
+            card.Kicker = model.Kicker;
+            card.Title = model.Title;
+            card.Description = model.Description;
+
+            // Agar nayi pic upload ki gayi hai toh replace karo, warna purani rakho
+            if (imageFile != null && imageFile.Length > 0)
+            {
+                string folder = Path.Combine(environment.WebRootPath, "SliderImages");
+                Directory.CreateDirectory(folder);
+
+                if (!string.IsNullOrEmpty(card.CardImage))
+                {
+                    string oldPath = Path.Combine(folder, card.CardImage);
+                    if (System.IO.File.Exists(oldPath))
+                        System.IO.File.Delete(oldPath);
+                }
+
+                string fileName = Guid.NewGuid() + Path.GetExtension(imageFile.FileName);
+                string filePath = Path.Combine(folder, fileName);
+                using var stream = new FileStream(filePath, FileMode.Create);
+                await imageFile.CopyToAsync(stream);
+                card.CardImage = fileName;
+            }
+
+            await myDbContext.SaveChangesAsync();
+            return RedirectToAction(nameof(SliderCards));
+        }
+
+        // Delete Card
+        [HttpGet]
+        public async Task<IActionResult> DeleteSliderCard(Guid id)
+        {
+            var card = await myDbContext.tbl_slidercard.FindAsync(id);
+            if (card != null)
+            {
+                if (!string.IsNullOrEmpty(card.CardImage))
+                {
+                    string oldPath = Path.Combine(environment.WebRootPath, "SliderImages", card.CardImage);
+                    if (System.IO.File.Exists(oldPath))
+                        System.IO.File.Delete(oldPath);
+                }
+                myDbContext.tbl_slidercard.Remove(card);
+                await myDbContext.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(SliderCards));
+        }
     }
     }
     

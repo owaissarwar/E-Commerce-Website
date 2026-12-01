@@ -38,52 +38,102 @@
                 </div>
                 <div class="col-lg-9">
                     <div id="homeCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
-                        <div class="carousel-indicators">
-                            <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                            <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                            <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
-                        </div>
-                        <div class="carousel-inner">
-                            <div class="carousel-item active">
-                                <div class="hero-slide">
-                                    <div class="hero-copy">
-                                        <p class="kicker">Limited offer</p>
-                                        <h1>Clear sound for every day</h1>
-                                        <p>Save 15% on selected headphones this week.</p>
-                                        <a class="btn-accent" asp-controller="Home" asp-action="Products">Shop Now</a>
+                        @if (Model?.SliderCards != null && Model.SliderCards.Any())
+                        {
+                            <div class="carousel-indicators">
+                                @for (int i = 0; i < Model.SliderCards.Count; i++)
+                                {
+                                    <button type="button"
+                                            data-bs-target="#homeCarousel"
+                                            data-bs-slide-to="@i"
+                                            class="@(i == 0 ? "active" : "")"
+                                            aria-current="@(i == 0 ? "true" : "false")"
+                                            aria-label="Slide @(i + 1)"></button>
+                                }
+                            </div>
+                            <div class="carousel-inner">
+                                @for (int i = 0; i < Model.SliderCards.Count; i++)
+                                {
+                                    var slide = Model.SliderCards[i];
+                                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                                        <div class="hero-slide">
+                                            <div class="hero-copy">
+                                                <p class="kicker">@slide.Kicker</p>
+                                                @if (i == 0)
+                                                {
+                                                    <h1>@slide.Title</h1>
+                                                }
+                                                else
+                                                {
+                                                    <h2>@slide.Title</h2>
+                                                }
+                                                <p>@slide.Description</p>
+                                                <a class="btn-accent" asp-controller="Home" asp-action="Products">Shop Now</a>
+                                            </div>
+                                            <div class="hero-media">
+                                                @if (!string.IsNullOrEmpty(slide.CardImage))
+                                                {
+                                                    <img src="~/SliderImages/@slide.CardImage" alt="@slide.Title">
+                                                }
+                                                else
+                                                {
+                                                    <img src="~/User_assets/images/banners/banner-audio.jpg" alt="@slide.Title">
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="hero-media">
-                                        <img src="~/User_assets/images/banners/banner-audio.jpg" alt="Headphones with a metal ear cup and leather band">
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="carousel-indicators">
+                                <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                                <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                                <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                            </div>
+                            <div class="carousel-inner">
+                                <div class="carousel-item active">
+                                    <div class="hero-slide">
+                                        <div class="hero-copy">
+                                            <p class="kicker">Limited offer</p>
+                                            <h1>Clear sound for every day</h1>
+                                            <p>Save 15% on selected headphones this week.</p>
+                                            <a class="btn-accent" asp-controller="Home" asp-action="Products">Shop Now</a>
+                                        </div>
+                                        <div class="hero-media">
+                                            <img src="~/User_assets/images/banners/banner-audio.jpg" alt="Headphones with a metal ear cup and leather band">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="carousel-item">
+                                    <div class="hero-slide">
+                                        <div class="hero-copy">
+                                            <p class="kicker">New arrivals</p>
+                                            <h2>Fresh styles for the season</h2>
+                                            <p>Shirts, bags, and clothing chosen for everyday wear.</p>
+                                            <a class="btn-accent" asp-controller="Home" asp-action="Products">Shop Now</a>
+                                        </div>
+                                        <div class="hero-media">
+                                            <img src="~/User_assets/images/banners/banner-fashion.jpg" alt="Clothing hanging on wooden hangers">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="carousel-item">
+                                    <div class="hero-slide">
+                                        <div class="hero-copy">
+                                            <p class="kicker">For the home</p>
+                                            <h2>Make the kitchen easier</h2>
+                                            <p>Coffee makers and home appliances, ready to ship.</p>
+                                            <a class="btn-accent" asp-controller="Home" asp-action="Products">Shop Now</a>
+                                        </div>
+                                        <div class="hero-media">
+                                            <img src="~/User_assets/images/banners/banner-home.jpg" alt="A bright kitchen with cookware on the counter">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="carousel-item">
-                                <div class="hero-slide">
-                                    <div class="hero-copy">
-                                        <p class="kicker">New arrivals</p>
-                                        <h2>Fresh styles for the season</h2>
-                                        <p>Shirts, bags, and clothing chosen for everyday wear.</p>
-                                        <a class="btn-accent" asp-controller="Home" asp-action="Products">Shop Now</a>
-                                    </div>
-                                    <div class="hero-media">
-                                        <img src="~/User_assets/images/banners/banner-fashion.jpg" alt="Clothing hanging on wooden hangers">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="carousel-item">
-                                <div class="hero-slide">
-                                    <div class="hero-copy">
-                                        <p class="kicker">For the home</p>
-                                        <h2>Make the kitchen easier</h2>
-                                        <p>Coffee makers and home appliances, ready to ship.</p>
-                                        <a class="btn-accent" asp-controller="Home" asp-action="Products">Shop Now</a>
-                                    </div>
-                                    <div class="hero-media">
-                                        <img src="~/User_assets/images/banners/banner-home.jpg" alt="A bright kitchen with cookware on the counter">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        }
                         <button class="carousel-control-prev" type="button" data-bs-target="#homeCarousel" data-bs-slide="prev">
                             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                             <span class="visually-hidden">Previous</span>
@@ -134,59 +184,59 @@
     </section>
 
     <section class="section section-muted" aria-labelledby="featured-heading">
-    <div class="container">
-        <div class="section-heading">
-            <h2 id="featured-heading">Featured Products</h2>
-            <a class="section-link" asp-controller="Home" asp-action="Products">View all</a>
-        </div>
-        <div class="row g-3 g-md-4">
-            @if (Model?.Products != null)
-            {
-                @foreach (var prod in Model.Products)
+        <div class="container">
+            <div class="section-heading">
+                <h2 id="featured-heading">Featured Products</h2>
+                <a class="section-link" asp-controller="Home" asp-action="Products">View all</a>
+            </div>
+            <div class="row g-3 g-md-4">
+                @if (Model?.Products != null)
                 {
-                    <div class="col-6 col-md-4 col-xl-3">
-                        <article class="product-card">
-                            <div class="product-media">
-                                <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@prod.ProductId">
-                                    @if (!string.IsNullOrEmpty(prod.ProductImage))
-                                    {
-                                        <img src="~/Images/@prod.ProductImage" alt="@prod.ProductName" loading="lazy">
-                                    }
-                                    else
-                                    {
-                                        <img src="~/User_assets/images/products/headphones.jpg" alt="@prod.ProductName" loading="lazy">
-                                    }
-                                </a>
-                                <a class="wishlist-btn" asp-controller="Home" asp-action="Wishlist" asp-route-id="@prod.ProductId" aria-label="View wishlist">
-                                    <i class="bi bi-heart" aria-hidden="true"></i>
-                                </a>
-                            </div>
-                            <div class="product-body">
-                                <h3 class="product-name">
-                                    <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@prod.ProductId">@prod.ProductName</a>
-                                </h3>
-                                <p class="mb-1">
-                                    <span class="price-current">Rs. @prod.ProductPrice</span>
-                                </p>
-                                <p class="small mb-2">
-                                    @if (prod.ProductStock > 0)
-                                    {
-                                        <span class="text-success fw-semibold">@prod.ProductStock in stock</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-danger fw-semibold">Out of stock</span>
-                                    }
-                                </p>
-                                <a class="btn-add-cart" asp-controller="Product" asp-action="Checkout" asp-route-id="@prod.ProductId">Add to Cart</a>
-                            </div>
-                        </article>
-                    </div>
+                    @foreach (var prod in Model.Products)
+                    {
+                        <div class="col-6 col-md-4 col-xl-3">
+                            <article class="product-card">
+                                <div class="product-media">
+                                    <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@prod.ProductId">
+                                        @if (!string.IsNullOrEmpty(prod.ProductImage))
+                                        {
+                                            <img src="~/Images/@prod.ProductImage" alt="@prod.ProductName" loading="lazy">
+                                        }
+                                        else
+                                        {
+                                            <img src="~/User_assets/images/products/headphones.jpg" alt="@prod.ProductName" loading="lazy">
+                                        }
+                                    </a>
+                                    <a class="wishlist-btn" asp-controller="Home" asp-action="Wishlist" asp-route-id="@prod.ProductId" aria-label="View wishlist">
+                                        <i class="bi bi-heart" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                                <div class="product-body">
+                                    <h3 class="product-name">
+                                        <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@prod.ProductId">@prod.ProductName</a>
+                                    </h3>
+                                    <p class="mb-1">
+                                        <span class="price-current">Rs. @prod.ProductPrice</span>
+                                    </p>
+                                    <p class="small mb-2">
+                                        @if (prod.ProductStock > 0)
+                                        {
+                                            <span class="text-success fw-semibold">@prod.ProductStock in stock</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger fw-semibold">Out of stock</span>
+                                        }
+                                    </p>
+                                    <a class="btn-add-cart" asp-controller="Product" asp-action="Checkout" asp-route-id="@prod.ProductId">Add to Cart</a>
+                                </div>
+                            </article>
+                        </div>
+                    }
                 }
-            }
+            </div>
         </div>
-    </div>
-</section>
+    </section>
 
     <section class="section" aria-labelledby="category-heading">
         <div class="container">

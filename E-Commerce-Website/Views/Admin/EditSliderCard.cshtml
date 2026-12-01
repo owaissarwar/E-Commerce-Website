@@ -1,0 +1,42 @@
+﻿@model E_Commerce_Website.Models.SliderCard
+@{
+    ViewData["Title"] = "Edit Slider Card";
+    Layout = "_DashboardLayout";
+}
+
+<div class="container py-4" style="max-width: 650px;">
+    <h3 class="fw-bold mb-3">Edit Slider Card</h3>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <form asp-controller="Admin" asp-action="EditSliderCard" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="CardId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Kicker</label>
+                    <input asp-for="Kicker" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Title</label>
+                    <input asp-for="Title" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea asp-for="Description" rows="2" class="form-control" required></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label d-block">Current Image</label>
+                    @if (!string.IsNullOrEmpty(Model.CardImage))
+                    {
+                        <img src="~/SliderImages/@Model.CardImage" style="width: 120px; height: 75px; object-fit: cover; border-radius: 6px;" class="mb-2" />
+                    }
+                    <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                    <small class="text-muted">Nayi image select na karein agar purani hi rakhni hai.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Update Card</button>
+                <a asp-action="SliderCards" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

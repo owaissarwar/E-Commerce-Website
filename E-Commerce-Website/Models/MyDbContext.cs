@@ -15,7 +15,7 @@ namespace E_Commerce_Website.Models
         public DbSet<Order> tbl_order { get; set; }
         public DbSet<Feedback> tbl_feedback { get; set; }
         public DbSet<Faq> tbl_faq { get; set; }
-
+        public DbSet<SliderCard> tbl_slidercard { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Product>().HasOne(p => p.Category).WithMany(c => c.Products).HasForeignKey(p => p.Cat_Id);

@@ -22,7 +22,8 @@ namespace E_Commerce_Website.Controllers
             HomeViewModel model = new HomeViewModel
             {
                 Categories = await _context.tbl_category.ToListAsync(),
-                Products = await _context.tbl_product.Take(8).ToListAsync()
+                Products = await _context.tbl_product.Take(8).ToListAsync(),
+                SliderCards = await _context.tbl_slidercard.ToListAsync()
             };
 
             return View(model);
