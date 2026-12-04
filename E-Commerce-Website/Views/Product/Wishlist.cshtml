@@ -1,0 +1,77 @@
+﻿@model IEnumerable<E_Commerce_Website.DTO.WishlistItemDto>
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">My Wishlist</h2>
+        <a asp-controller="Home" asp-action="Products" class="btn btn-primary btn-sm">Continue Shopping</a>
+    </div>
+
+    @if (TempData["WishlistMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["WishlistMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Aapki wishlist abhi khali hai. Pasandeeda products save karne ke liye heart icon par click karein!</div>
+    }
+    else
+    {
+        <div class="row g-3 g-md-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-6 col-md-4 col-xl-3">
+                    <article class="product-card h-100 d-flex flex-column">
+                        <div class="product-media">
+                            <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@item.ProductId">
+                                @if (!string.IsNullOrEmpty(item.ProductImage))
+                                {
+                                    <img src="~/Images/@item.ProductImage" alt="@item.ProductName" loading="lazy">
+                                }
+                                else
+                                {
+                                    <img src="~/User_assets/images/products/headphones.jpg" alt="@item.ProductName" loading="lazy">
+                                }
+                            </a>
+                        </div>
+                        <div class="product-body d-flex flex-column flex-grow-1">
+                            <h3 class="product-name">
+                                <a asp-controller="Home" asp-action="ProductDetails" asp-route-id="@item.ProductId">@item.ProductName</a>
+                            </h3>
+                            <p class="mb-1">
+                                <span class="price-current">Rs. @item.ProductPrice</span>
+                            </p>
+                            <p class="small mb-3">
+                                @if (item.ProductStock > 0)
+                                {
+                                    <span class="text-success fw-semibold">@item.ProductStock in stock</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-semibold">Out of stock</span>
+                                }
+                            </p>
+
+                            <div class="mt-auto d-flex gap-2">
+                                <a class="btn-add-cart flex-grow-1 text-center" asp-controller="Cart" asp-action="AddToCart" asp-route-id="@item.ProductId">Add to Cart</a>
+
+                                <form asp-controller="Product" asp-action="RemoveFromWishlist" asp-route-id="@item.WishlistId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm h-100" title="Remove from Wishlist">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</div>

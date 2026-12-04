@@ -14,7 +14,7 @@ builder.Services.AddSession(x =>
     x.Cookie.HttpOnly = true;
     x.Cookie.IsEssential = true;
 });
-
+builder.Services.AddScoped<E_Commerce_Website.Helpers.EmailService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

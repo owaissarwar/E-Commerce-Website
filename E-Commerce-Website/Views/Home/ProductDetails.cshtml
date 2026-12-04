@@ -1,12 +1,29 @@
 ﻿@model E_Commerce_Website.Models.Product
+@inject E_Commerce_Website.Models.MyDbContext _db
 @{
     ViewData["Title"] = Model.ProductName;
     var relatedProducts = ViewBag.RelatedProducts as List<E_Commerce_Website.Models.Product>;
+
+    var wishlistedIds = new HashSet<Guid>();
+    var custIdStr = Context.Session.GetString("CustomerId");
+    if (!string.IsNullOrEmpty(custIdStr) && Guid.TryParse(custIdStr, out Guid cId))
+    {
+        wishlistedIds = _db.tbl_wishlist.Where(w => w.Cust_id == cId).Select(w => w.ProductId).ToHashSet();
+    }
+    bool isCurrentWishlisted = wishlistedIds.Contains(Model.ProductId);
 }
 
 <main id="main-content">
     <section class="section section-muted">
         <div class="container">
+            @if (TempData["WishlistMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["WishlistMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
             <nav aria-label="breadcrumb" class="mb-4">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item">
@@ -68,6 +85,10 @@
                         <a class="btn btn-primary px-4 py-2" asp-controller="Cart" asp-action="AddToCart" asp-route-id="@Model.ProductId">
                             <i class="bi bi-bag-plus me-1"></i> Add to Cart
                         </a>
+                        <a class="btn @(isCurrentWishlisted ? "btn-danger" : "btn-outline-danger") px-4 py-2" asp-controller="Product" asp-action="ToggleWishlist" asp-route-id="@Model.ProductId">
+                            <i class="bi @(isCurrentWishlisted ? "bi-heart-fill" : "bi-heart") me-1"></i>
+                            @(isCurrentWishlisted ? "Saved in Wishlist" : "Add to Wishlist")
+                        </a>
                         <a class="btn btn-outline-secondary px-4 py-2" asp-controller="Home" asp-action="Products">
                             Back to Products
                         </a>
@@ -90,6 +111,7 @@
                 <div class="row g-3 g-md-4">
                     @foreach (var rel in relatedProducts)
                     {
+                        bool isRelWishlisted = wishlistedIds.Contains(rel.ProductId);
                         <div class="col-6 col-md-4 col-xl-3">
                             <article class="product-card">
                                 <div class="product-media">
@@ -103,8 +125,8 @@
                                             <img src="~/User_assets/images/products/headphones.jpg" alt="@rel.ProductName" loading="lazy" />
                                         }
                                     </a>
-                                    <a class="wishlist-btn" asp-controller="Home" asp-action="Wishlist" asp-route-id="@rel.ProductId" aria-label="View wishlist">
-                                        <i class="bi bi-heart" aria-hidden="true"></i>
+                                    <a class="wishlist-btn" asp-controller="Product" asp-action="ToggleWishlist" asp-route-id="@rel.ProductId" aria-label="Toggle wishlist">
+                                        <i class="bi @(isRelWishlisted ? "bi-heart-fill text-danger" : "bi-heart")" aria-hidden="true"></i>
                                     </a>
                                 </div>
                                 <div class="product-body">

@@ -253,6 +253,30 @@ namespace E_Commerce_Website.Migrations
                     b.ToTable("tbl_slidercard");
                 });
 
+            modelBuilder.Entity("E_Commerce_Website.Models.WishlistItem", b =>
+                {
+                    b.Property<Guid>("WishlistId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("Cust_id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("WishlistId");
+
+                    b.HasIndex("Cust_id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("tbl_wishlist");
+                });
+
             modelBuilder.Entity("E_Commerce_Website.Models.Order", b =>
                 {
                     b.HasOne("E_Commerce_Website.Models.Customer", "Customer")
@@ -281,6 +305,25 @@ namespace E_Commerce_Website.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("E_Commerce_Website.Models.WishlistItem", b =>
+                {
+                    b.HasOne("E_Commerce_Website.Models.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("Cust_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("E_Commerce_Website.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("E_Commerce_Website.Models.Category", b =>

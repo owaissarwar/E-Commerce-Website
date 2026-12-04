@@ -35,16 +35,9 @@ namespace E_Commerce_Website.Controllers
             var deliveredOrders = await myDbContext.tbl_order.CountAsync(o => o.OrderStatus == "Delivered");
 
             // Cancelled orders ko chhor kar total revenue (ya sirf Delivered ka chahiye toh o.OrderStatus == "Delivered" kar lena)
-            var totalRevenue = await myDbContext.tbl_order
-                .Where(o => o.OrderStatus != "Cancelled")
-                .SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
+            var totalRevenue = await myDbContext.tbl_order.Where(o => o.OrderStatus != "Cancelled").SumAsync(o => (decimal?)o.TotalAmount) ?? 0m;
 
-            var recentOrders = await myDbContext.tbl_order
-                .Include(o => o.Product)
-                .Include(o => o.Customer)
-                .OrderByDescending(o => o.OrderDate)
-                .Take(5)
-                .ToListAsync();
+            var recentOrders = await myDbContext.tbl_order.Include(o => o.Product).Include(o => o.Customer).OrderByDescending(o => o.OrderDate).Take(5).ToListAsync();
 
             ViewBag.TotalCustomers = totalCustomers;
             ViewBag.TotalProducts = totalProducts;

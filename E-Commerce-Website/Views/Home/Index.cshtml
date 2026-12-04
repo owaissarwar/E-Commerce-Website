@@ -1,11 +1,25 @@
 ﻿@model E_Commerce_Website.Models.HomeViewModel
+@inject E_Commerce_Website.Models.MyDbContext _db
 @{
     ViewData["Title"] = "Home Page";
+    var wishlistedIds = new HashSet<Guid>();
+    var custIdStr = Context.Session.GetString("CustomerId");
+    if (!string.IsNullOrEmpty(custIdStr) && Guid.TryParse(custIdStr, out Guid cId))
+    {
+        wishlistedIds = _db.tbl_wishlist.Where(w => w.Cust_id == cId).Select(w => w.ProductId).ToHashSet();
+    }
 }
 @if (TempData["Login"] != null)
 {
     <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
         <strong>Success!</strong> @TempData["Login"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["WishlistMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
+        @TempData["WishlistMessage"]
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
@@ -194,6 +208,7 @@
                 {
                     @foreach (var prod in Model.Products)
                     {
+                        bool isWishlisted = wishlistedIds.Contains(prod.ProductId);
                         <div class="col-6 col-md-4 col-xl-3">
                             <article class="product-card">
                                 <div class="product-media">
@@ -207,8 +222,8 @@
                                             <img src="~/User_assets/images/products/headphones.jpg" alt="@prod.ProductName" loading="lazy">
                                         }
                                     </a>
-                                    <a class="wishlist-btn" asp-controller="Home" asp-action="Wishlist" asp-route-id="@prod.ProductId" aria-label="View wishlist">
-                                        <i class="bi bi-heart" aria-hidden="true"></i>
+                                    <a class="wishlist-btn" asp-controller="Product" asp-action="ToggleWishlist" asp-route-id="@prod.ProductId" aria-label="Toggle wishlist">
+                                        <i class="bi @(isWishlisted ? "bi-heart-fill text-danger" : "bi-heart")" aria-hidden="true"></i>
                                     </a>
                                 </div>
                                 <div class="product-body">

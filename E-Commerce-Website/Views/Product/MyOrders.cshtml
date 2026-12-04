@@ -14,6 +14,11 @@
         <div class="alert alert-success">@TempData["OrderSuccess"]</div>
     }
 
+    @if (TempData["OrderError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["OrderError"]</div>
+    }
+
     @if (!Model.Any())
     {
         <div class="alert alert-info">You have not placed any orders yet.</div>
@@ -30,11 +35,20 @@
                         <th>Address</th>
                         <th>Date</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var item in Model)
                     {
+                        var badgeClass = item.OrderStatus switch
+                        {
+                            "Pending" => "bg-warning text-dark",
+                            "Cancelled" => "bg-danger",
+                            "Confirmed" or "Delivered" => "bg-success",
+                            _ => "bg-primary"
+                        };
+
                         <tr>
                             <td>@item.Product?.ProductName</td>
                             <td>@item.Quantity</td>
@@ -42,7 +56,20 @@
                             <td>@item.Address</td>
                             <td>@item.OrderDate.ToString("dd MMM yyyy")</td>
                             <td>
-                                <span class="badge bg-warning text-dark">@item.OrderStatus</span>
+                                <span class="badge @badgeClass">@item.OrderStatus</span>
+                            </td>
+                            <td>
+                                @if (item.OrderStatus == "Pending")
+                                {
+                                    <form asp-controller="Product" asp-action="CancelOrder" asp-route-id="@item.OrderId" method="post" class="d-inline" onsubmit="return confirm('Kya aap waqai yeh order cancel karna chahte hain?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Order</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
                             </td>
                         </tr>
                     }
